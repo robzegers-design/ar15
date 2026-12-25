@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!-- saved from url=(0052)https://windverzet-a73-3dtest.netlify.app/ar/?fov=60 -->
+<html lang="nl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171719">
+<!-- Testfase: niet in zoekmachines. Deze regel weghalen bij livegang. -->
+<meta name="robots" content="noindex">
+<title>Windmolen AR – Windpark A73 | Windverzet A73</title>
+<meta name="description" content="Richt de camera van je telefoon op het landschap en zie waar en hoe hoog de turbines van Windpark A73 komen. Indicatieve visualisatie van Windverzet A73.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Windmolen AR – zie Windpark A73 door je telefoon">
+<meta property="og:description" content="Richt je camera op het landschap en zie waar en hoe hoog de turbines komen. Variant A, B en C, vanuit je dorp of je eigen plek.">
+<meta property="og:site_name" content="Windverzet A73">
+<link rel="icon" href="https://windverzet-a73-3dtest.netlify.app/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://windverzet-a73-3dtest.netlify.app/apple-touch-icon.png">
+<script>
+window.gcEvent=function(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title||path,event:true})}catch(e){}};
+// Alleen tellen op de echte site, niet op de testsite of lokaal.
+if(location.hostname==='windverzet-a73.nl'){var g=document.createElement('script');g.async=true;g.src='//gc.zgo.at/count.js';g.setAttribute('data-goatcounter','https://windverzet-a73.goatcounter.com/count');document.head.appendChild(g);}
+</script>
+<style>
+:root{--brand:#b52f32;--brand2:#d84a4d;--panel:#29292be8;--line:#ffffff38;--paper:#f0ede7;--ink:#242426}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:system-ui,Arial;-webkit-user-select:none;user-select:none}
+#cam,#overlay{position:fixed;inset:0;width:100%;height:100%}
+#cam{object-fit:cover;display:none;background:#000}
+#overlay{touch-action:none}
+body.pc-mode #overlay{cursor:grab}
+#overlay.dragging{cursor:grabbing}
+.top{position:fixed;top:0;left:0;right:0;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(#171719ed,#17171955);display:flex;gap:10px;align-items:center}
+.logo{background:var(--brand);border:1px solid #ffffff35;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;flex:none}.logo svg{width:26px;height:26px}
+h1{font-size:18px;margin:0}.sub{font-size:12px;opacity:.82}
+.panel,.status,button,.chip{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:white;border-radius:12px}
+.panel{position:fixed;top:76px;left:12px;width:min(220px,calc(100vw - 112px));max-height:calc(100% - 170px);overflow:auto;padding:9px;overflow-wrap:anywhere}
+.panel .label{font-size:11px;gap:4px}.panel .val{white-space:normal;text-align:right;max-width:58%}
+.field{margin-bottom:8px}.label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;gap:8px}.val{font-weight:700;white-space:nowrap}
+select{width:100%;padding:7px;border-radius:8px;background:#29292b;color:#fff;border:1px solid #ffffff38;font:inherit}
+.note{font-size:10px;opacity:.85;line-height:1.35}.note a{color:#fff}
+.actions{position:fixed;right:12px;top:86px;display:flex;flex-direction:column;gap:6px}
+button{padding:9px 10px;font-size:11px;font-weight:650;min-width:76px;cursor:pointer}
+button.primary{background:var(--brand);border-color:#ffffff59}
+.bottom{position:fixed;bottom:10px;bottom:max(10px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px}
+.status{padding:8px 10px;font-size:11px;max-width:75%}
+#hint{position:fixed;top:66%;left:50%;transform:translateX(-50%);background:var(--panel);padding:10px 14px;border-radius:12px;font-size:12px;text-align:center;max-width:90%;width:max-content}
+.hidden{display:none!important}
+/* Compacte weergave tijdens AR: alleen een infostrook, Bewaar en Menu. */
+.chip{position:fixed;top:10px;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;padding:7px 10px;font-size:12px;line-height:1.35;display:none}
+body.compact .chip{display:block}
+body.compact .top,body.compact .panel,body.compact .bottom,body.compact #hint{display:none!important}
+body.compact .actions{top:auto;bottom:14px;bottom:max(14px,env(safe-area-inset-bottom));left:12px;right:12px;flex-direction:row;justify-content:flex-end}
+body.compact .actions>button:not(#save):not(#menu){display:none}
+/* Zonder camera (pc-stand): geen camera- en kompasknop. */
+body.pc-mode #start,body.pc-mode #compass{display:none}
+@media(min-width:700px){.panel{left:20px;top:88px;width:min(230px,calc(100vw - 120px))}.actions{right:20px}.bottom{left:20px;right:20px}.chip{left:20px;right:20px}}
+@media(max-height:600px){.top{padding:7px 12px}.logo{width:32px;height:32px}.panel{top:56px;padding:7px;width:min(205px,calc(100vw - 112px));max-height:calc(100% - 110px)}.field{margin-bottom:4px}.label{font-size:11px}.note{font-size:9px}.actions{top:62px;gap:4px}button{padding:7px 8px}.bottom{bottom:6px}}
+/* Liggende telefoon: melding, of rondkijken zonder camera. */
+#rotateNotice{display:none;position:fixed;inset:0;z-index:9999;background:#171719;color:#f0ede7;align-items:center;justify-content:center;text-align:center;padding:28px;font-size:18px;line-height:1.45}
+#rotateNotice .inner{max-width:340px}
+#rotateNotice svg{width:76px;height:76px;margin-bottom:18px;color:#d84a4d}
+#pcLandscape{margin-top:18px;background:var(--brand);border-color:#ffffff59;padding:12px 16px;font-size:14px}
+@media (orientation: landscape){body:not(.pc-mode) > :not(#rotateNotice){display:none!important}body:not(.pc-mode) #rotateNotice{display:flex}html,body{background:#171719}}
+</style>
+</head>
+<body class="pc-mode">
+<div id="rotateNotice" role="status" aria-live="polite"><div class="inner"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="5" width="24" height="42" rx="4" transform="rotate(90 32 26)"></rect><path d="M14 52h36M24 46l-5 6m21-6 5 6"></path><path d="M26 18l6-6 6 6M32 12v18"></path></svg><div><strong>Draai je telefoon rechtop</strong></div><div style="font-size:14px;opacity:.82;margin-top:8px">De camera-weergave werkt in staande stand. Liggend kun je rondkijken zonder camera.</div><button id="pcLandscape">Bekijk zonder camera</button></div></div>
+<video id="cam" autoplay="" playsinline="" muted="" style="display: none;"></video><canvas id="overlay" aria-label="Turbines over het camerabeeld" width="1912" height="948"></canvas>
+<div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M15 16 L13 30 L17 30 L17 16 Z" fill="white"></path><circle cx="16" cy="13" r="2.4" fill="white"></circle><path d="M15 11 L13 1 Q16 0 18 2 L17 12 Z M18 14 L29 17 Q30 20 27 21 L17 16 Z M14 14 L5 23 Q2 22 3 19 L14 12 Z" fill="white"></path></svg></div><div><h1>Windmolen AR</h1><div class="sub">Windpark A73 door de camera van je telefoon</div></div></div>
+<section class="panel">
+<div class="field"><div class="label"><span>Planvariant</span></div><select id="variantSelect" aria-label="Kies planvariant"><option value="A">A · 225 m · 11 turbines</option><option value="B">B · 250 m · 8 turbines</option><option value="C" selected="">C · 270 m · 8 turbines</option></select></div>
+<div class="field"><div class="label"><span>Standpunt</span><span class="val" id="gpsState">Vortum-Mullem</span></div><select id="locationSelect" aria-label="Kies standpunt"><option value="Boxmeer">Boxmeer</option><option value="Groeningen">Groeningen</option><option value="Holthees">Holthees</option><option value="Maashees">Maashees</option><option value="Overloon">Overloon</option><option value="Sambeek">Sambeek</option><option value="Sint Anthonis">Sint Anthonis</option><option value="Stevensbeek">Stevensbeek</option><option value="Vierlingsbeek">Vierlingsbeek</option><option value="Vortum-Mullem" selected="">Vortum-Mullem</option></select></div>
+<div class="field"><div class="label"><span>Kijkrichting</span><span class="val" id="compassState">244° (zonder camera)</span></div></div>
+<div class="field"><div class="label"><span>Turbines in beeld</span><span class="val" id="visibleValue">4 / 8</span></div></div>
+<div class="field"><div class="label"><span>Dichtstbijzijnde</span><span class="val" id="nearestValue">T6 · 2.111 m</span></div></div>
+<div class="note">Indicatief: posities afgelezen uit de concept-NRD (okt. 2026), maximale afmetingen per variant. Geen officiële visualisatie. Klopt de richting niet precies? Sleep het beeld opzij. Je locatie blijft op je telefoon. <a href="https://windverzet-a73.nl/" target="_blank" rel="noopener">windverzet-a73.nl</a></div>
+</section>
+<div class="chip" id="chip" aria-live="polite">Variant C · 270 m · Vortum-Mullem · 244° · 4 / 8 in beeld</div>
+<div class="actions"><button class="primary" id="start">Start camera</button><button id="gps">Gebruik mijn GPS</button><button id="compass">Activeer kompas</button><button id="night" aria-pressed="false">Nachtmodus: uit</button><button id="save">Bewaar beeld + gegevens</button><button id="menu" class="">Verberg menu</button></div>
+<div id="hint" class="hidden">Kies je dorp of tik op <b>Gebruik mijn GPS</b>. Tik daarna op <b>Start camera</b> en <b>Activeer kompas</b>, en houd je telefoon rechtop.</div>
+<div class="bottom"><div class="status"><b id="summary">Variant C · 8 turbines · 270 m tiphoogte · rotor 195 m</b><div id="msg">Rondkijken zonder camera vanuit Vortum-Mullem. Sleep het beeld met de muis of gebruik de pijltjestoetsen om rond te kijken.</div></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),cam=$('cam'),c=$('overlay'),ctx=c.getContext('2d');
+const params=new URLSearchParams(location.search);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const radians=v=>v*Math.PI/180, degrees=v=>v*180/Math.PI;
+const norm=a=>((a%360)+360)%360;
+const signedAngle=a=>((a+540)%360)-180;
+
+// Turbineposities: geschat uit de kaarten van de concept-NRD (Haskoning, 5 okt. 2026), fig. 3.5-3.7.
+// Tiphoogte, aantal en rotordiameter: concept-NRD tabel 3.2 (maxima).
+const VARIANTS={A:{label:'A',height:225,rotor:175,count:11,turbines:[{"name":"T1","lat":51.63621121,"lon":5.9270545},{"name":"T2","lat":51.63162411,"lon":5.92961415},{"name":"T3","lat":51.62263722,"lon":5.93500853},{"name":"T4","lat":51.61817367,"lon":5.93801573},{"name":"T5","lat":51.61007737,"lon":5.94881718},{"name":"T6","lat":51.60778936,"lon":5.95355277},{"name":"T7","lat":51.60587585,"lon":5.95887001},{"name":"T8","lat":51.60292317,"lon":5.96524175},{"name":"T9","lat":51.6004167,"lon":5.97039154},{"name":"T10","lat":51.59759628,"lon":5.97536349},{"name":"T11","lat":51.5954282,"lon":5.98105054}]},B:{label:'B',height:250,rotor:195,count:8,turbines:[{"name":"T1","lat":51.6360922,"lon":5.9275153},{"name":"T2","lat":51.6318926,"lon":5.9298629},{"name":"T3","lat":51.6222071,"lon":5.9347145},{"name":"T4","lat":51.6183085,"lon":5.9380174},{"name":"T5","lat":51.609429,"lon":5.9509313},{"name":"T6","lat":51.6068918,"lon":5.9569773},{"name":"T7","lat":51.6005579,"lon":5.9691087},{"name":"T8","lat":51.595208,"lon":5.9801673}]},C:{label:'C',height:270,rotor:195,count:8,turbines:[{"name":"T1","lat":51.63606513,"lon":5.92754389},{"name":"T2","lat":51.63220466,"lon":5.93041551},{"name":"T3","lat":51.62220713,"lon":5.93471452},{"name":"T4","lat":51.61830849,"lon":5.93801737},{"name":"T5","lat":51.60942899,"lon":5.95093134},{"name":"T6","lat":51.60689183,"lon":5.95697729},{"name":"T7","lat":51.60092967,"lon":5.96846398},{"name":"T8","lat":51.59520797,"lon":5.98016729}]}};
+let selectedVariant='C',TIP_HEIGHT=270,ROTOR_DIAMETER=195,TURBINES=VARIANTS.C.turbines;
+
+// Kijkhoek over de lange zijde van het camerabeeld. 65° past bij de hoofdcamera van de meeste
+// telefoons (24-28 mm-equivalent) en is gelijk aan de 3D-viewer op /3d/. Testen met bijv. ?fov=70
+const LONG_FOV_DEG=clamp(Number(params.get('fov'))||65,30,100);
+const EYE_HEIGHT=1.6;
+// Het kompas wijst naar het magnetische noorden; in Oost-Brabant ligt dat ca. 2,5° oost van het ware noorden.
+const DECLINATION_DEG=2.5;
+// Draaisnelheid: illustratief, met een tipsnelheid van ca. 80 m/s (bij een rotor van 195 m ongeveer 8 toeren per minuut).
+const TIP_SPEED=80;
+function rpmFor(name){const n=Number((String(name).match(/\d+/)||['1'])[0]);const base=TIP_SPEED/(ROTOR_DIAMETER/2)*60/(2*Math.PI);return base*(0.94+((n*0.37)%1)*0.08)}
+const rotorAngles={};
+
+// Dorpskernen: dezelfde punten als de kaart op windverzet-a73.nl (afstanden komen daarmee overeen).
+const LOCATIONS={'Boxmeer':{lat:51.64736,lon:5.94663},'Groeningen':{lat:51.60963,lon:5.99603},'Holthees':{lat:51.57621,lon:6.00395},'Maashees':{lat:51.57107,lon:6.03009},'Overloon':{lat:51.5724,lon:5.94571},'Sambeek':{lat:51.63637,lon:5.96595},'Sint Anthonis':{lat:51.627068,lon:5.882739},'Stevensbeek':{lat:51.60413,lon:5.91568},'Vierlingsbeek':{lat:51.59537,lon:6.00829},'Vortum-Mullem':{lat:51.62132,lon:5.97684}};
+const slug=s=>s.toLowerCase().replace(/\s+/g,'-');
+
+let stream=null,night=false,blinkOn=true,blinkTimer=null;
+let locName='Vortum-Mullem',userPos={...LOCATIONS['Vortum-Mullem']},locationMode='fixed';
+let sensorHeading=null,sensorPitch=null,hx=null,hy=null,compassOffset=0,compassListening=false,compassSeen=false;
+let pcMode=false,manualHeading=false,viewHeading=200,viewPitch=6,compactAuto=false,drag=null;
+let visibleText='–',lastUi=0,lastTick=0;
+const isDesktop=matchMedia('(hover:hover) and (pointer:fine)').matches&&!('ontouchstart' in window);
+
+function fmt(v){return Number(v).toLocaleString('nl-NL',{maximumFractionDigits:0})}
+function msg(t){$('msg').textContent=t}
+function distanceBearing(a,b){const R=6371000,p1=radians(a.lat),p2=radians(b.lat),dp=radians(b.lat-a.lat),dl=radians(b.lon-a.lon);const q=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;const dist=2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return {distance:dist,bearing:norm(degrees(Math.atan2(y,x)))}}
+function dataFor(t){return {...t,...distanceBearing(userPos,t)}}
+function nearest(){return TURBINES.map(dataFor).sort((a,b)=>a.distance-b.distance)[0]}
+// Gemiddelde richting naar het windpark vanaf het standpunt.
+function parkBearing(){let x=0,y=0;for(const t of TURBINES.map(dataFor)){x+=Math.cos(radians(t.bearing));y+=Math.sin(radians(t.bearing))}return norm(degrees(Math.atan2(y,x)))}
+function dirWord(b){return ['noorden','noordoosten','oosten','zuidoosten','zuiden','zuidwesten','westen','noordwesten'][Math.round(norm(b)/45)%8]}
+function standpuntLabel(){return locationMode==='gps'?'Eigen GPS-locatie':'Standpunt '+locName+' (dorpskern)'}
+
+function currentHeading(){if(pcMode||manualHeading)return viewHeading;if(sensorHeading===null)return null;return norm(sensorHeading+compassOffset)}
+function currentPitch(){if(pcMode)return viewPitch;return sensorPitch===null?0:sensorPitch}
+
+/* ---------- projectie ---------- */
+// Beeldhoek van wat er echt op het scherm staat: de camera wordt bijgesneden (object-fit: cover).
+function camParams(){const W=c.width,H=c.height,tL=Math.tan(radians(LONG_FOV_DEG/2));let tx,ty;
+ if(stream&&cam.videoWidth&&!pcMode){const vw=cam.videoWidth,vh=cam.videoHeight;let vtx,vty;if(vw>=vh){vtx=tL;vty=tL*vh/vw}else{vty=tL;vtx=tL*vw/vh}const s=Math.max(W/vw,H/vh);tx=vtx*W/(vw*s);ty=vty*H/(vh*s)}
+ else if(W>=H){tx=tL;ty=tL*H/W}else{ty=tL;tx=tL*W/H}
+ return {W,H,tx,ty,fx:(W/2)/tx,fy:(H/2)/ty}}
+// Richting (a = hoek t.o.v. kijkrichting, e = hoogtehoek) naar schermpunt, met de kanteling p van de telefoon.
+function project(a,e,p,P){const ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),cp=Math.cos(p),sp=Math.sin(p);const xc=ce*sa,yc=se*cp-ce*ca*sp,zc=se*sp+ce*ca*cp;if(zc<=0.02)return null;return {x:P.W/2+P.fx*xc/zc,y:P.H/2-P.fy*yc/zc,z:zc}}
+
+function resize(){c.width=Math.round(innerWidth*devicePixelRatio);c.height=Math.round(innerHeight*devicePixelRatio);draw()}
+
+function drawBackdrop(P,p){const hz=project(0,0,radians(p),P),y=hz?hz.y:P.H/2;let g=ctx.createLinearGradient(0,0,0,y);g.addColorStop(0,night?'#0b1020':'#6f9fd0');g.addColorStop(1,night?'#232a3d':'#e9c39a');ctx.fillStyle=g;ctx.fillRect(0,0,P.W,y);g=ctx.createLinearGradient(0,y,0,P.H);g.addColorStop(0,night?'#151a15':'#7f8c5b');g.addColorStop(1,night?'#0a0c0a':'#35432c');ctx.fillStyle=g;ctx.fillRect(0,y,P.W,P.H-y)}
+
+function drawTurbine(b,hb,mPx,rPx,dist,name,angle){const dpr=devicePixelRatio,alpha=clamp(1-dist/12000,.35,.96);
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=night?'#34383b':'#e9e7e1';ctx.strokeStyle=night?'#17191b':'#4c4c49';ctx.lineWidth=Math.max(.6*dpr,.4*mPx);
+ const wb=Math.max(1*dpr,3.5*mPx),wt=Math.max(.7*dpr,2*mPx);
+ ctx.beginPath();ctx.moveTo(b.x-wb,b.y);ctx.lineTo(hb.x-wt,hb.y);ctx.lineTo(hb.x+wt,hb.y);ctx.lineTo(b.x+wb,b.y);ctx.closePath();ctx.fill();ctx.stroke();
+ const nw=Math.max(3*dpr,14*mPx),nh=Math.max(2*dpr,5*mPx);ctx.fillRect(hb.x-nw/2,hb.y-nh/2,nw,nh);
+ ctx.translate(hb.x,hb.y);ctx.strokeStyle=night?'#55595c':'#f9f8f3';ctx.lineCap='round';ctx.lineWidth=Math.max(1.2*dpr,4*mPx);const hubR=Math.max(1.5*dpr,2.5*mPx);
+ for(let i=0;i<3;i++){const q=angle-Math.PI/2+i*2*Math.PI/3;ctx.beginPath();ctx.moveTo(Math.cos(q)*hubR,Math.sin(q)*hubR);ctx.lineTo(Math.cos(q)*rPx,Math.sin(q)*rPx);ctx.stroke()}
+ ctx.fillStyle=night?'#565a5d':'#fff';ctx.beginPath();ctx.arc(0,0,hubR,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Obstakelverlichting bij tiphoogte >= 210 m: rood bovenop de gondel en op ca. 1/3 en 2/3 van de mast.
+ if(night&&blinkOn){ctx.save();ctx.shadowColor='#ff2020';ctx.shadowBlur=12*dpr;ctx.fillStyle='#ff1717';const r1=Math.max(2.2*dpr,2.5*mPx),r2=Math.max(1.6*dpr,1.8*mPx);
+  ctx.beginPath();ctx.arc(hb.x,hb.y-nh/2,r1,0,Math.PI*2);ctx.fill();
+  for(const f of [1/3,2/3]){ctx.beginPath();ctx.arc(b.x+(hb.x-b.x)*f,b.y+(hb.y-b.y)*f,r2,0,Math.PI*2);ctx.fill()}ctx.restore()}
+ const H=c.height,label=name+' · '+fmt(dist)+' m';ctx.font=`${10*dpr}px system-ui`;const tw=ctx.measureText(label).width+12*dpr,yy=clamp(b.y+3*dpr,0,H-25*dpr);
+ ctx.fillStyle='#171719d9';ctx.beginPath();ctx.roundRect(b.x-tw/2,yy,tw,19*dpr,5*dpr);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,b.x,yy+9.5*dpr)}
+
+function draw(){const P=camParams();ctx.clearRect(0,0,P.W,P.H);const p=currentPitch();if(pcMode)drawBackdrop(P,p);
+ const h=currentHeading();if(h===null){visibleText=compassListening?'Wacht op kompas':'Kompas nodig';return}
+ const hub=TIP_HEIGHT-ROTOR_DIAMETER/2,R=ROTOR_DIAMETER/2,pr=radians(p);let count=0;
+ // Verste eerst tekenen, zodat dichtbije molens ervoor staan.
+ for(const t of TURBINES.map(dataFor).sort((a,b)=>b.distance-a.distance)){const a=radians(signedAngle(t.bearing-h));if(Math.abs(a)>radians(85))continue;
+  const d=t.distance,b=project(a,Math.atan2(-EYE_HEIGHT,d),pr,P),hb=project(a,Math.atan2(hub-EYE_HEIGHT,d),pr,P);if(!b||!hb)continue;
+  const mPx=P.fy/(Math.hypot(d,hub-EYE_HEIGHT)*hb.z),rPx=R*mPx;if(hb.x+rPx<0||hb.x-rPx>P.W)continue;
+  drawTurbine(b,hb,mPx,rPx,d,t.name,rotorAngles[selectedVariant+'-'+t.name]||0);if(b.x>=0&&b.x<=P.W)count++}
+ visibleText=count+' / '+TURBINES.length}
+
+function loop(now){if(lastTick){const dt=Math.min(100,now-lastTick)/1000;for(const t of TURBINES){const k=selectedVariant+'-'+t.name;rotorAngles[k]=((rotorAngles[k]||0)+dt*rpmFor(t.name)*2*Math.PI/60)%(2*Math.PI)}}lastTick=now;draw();if(now-lastUi>250){lastUi=now;updateReadouts()}requestAnimationFrame(loop)}
+
+/* ---------- teksten ---------- */
+function headingText(){const h=currentHeading();if(h===null)return compassListening?'Wacht…':'Niet actief';let s=Math.round(h)+'°';if(pcMode)s+=' (zonder camera)';else if(manualHeading)s+=' (handmatig)';else if(Math.round(compassOffset))s+=' (correctie '+(compassOffset>0?'+':'')+Math.round(compassOffset)+'°)';return s}
+function updateReadouts(){$('compassState').textContent=headingText();$('visibleValue').textContent=visibleText;const v=VARIANTS[selectedVariant],h=currentHeading();
+ $('chip').textContent=`Variant ${v.label} · ${v.height} m · ${locationMode==='gps'?'eigen GPS':locName} · ${h===null?'kompas…':Math.round(h)+'°'} · ${visibleText} in beeld`}
+function updateStatus(){$('gpsState').textContent=locationMode==='gps'?'Eigen GPS':locName;const v=VARIANTS[selectedVariant];$('summary').textContent=`Variant ${v.label} · ${v.count} turbines · ${v.height} m tiphoogte · rotor ${v.rotor} m`;const n=nearest();$('nearestValue').textContent=n?n.name+' · '+fmt(n.distance)+' m':'Onbekend';updateReadouts()}
+
+function selectVariant(key){if(!VARIANTS[key])return;selectedVariant=key;const v=VARIANTS[key];TIP_HEIGHT=v.height;ROTOR_DIAMETER=v.rotor;TURBINES=v.turbines;$('variantSelect').value=key;updateStatus()}
+function aimAtPark(){viewHeading=parkBearing()}
+function useFixedLocation(name){if(!LOCATIONS[name]){msg('Deze locatie heeft geen geldige coördinaten.');return}locName=name;userPos={...LOCATIONS[name]};locationMode='fixed';$('locationSelect').value=name;$('gps').textContent='Gebruik mijn GPS';if(pcMode||manualHeading)aimAtPark();updateStatus();msg(standpuntLabel()+'. Het windpark ligt in het '+dirWord(parkBearing())+' (ca. '+Math.round(parkBearing())+'°).')}
+function useMyGPS(){if(!navigator.geolocation){msg('GPS wordt niet ondersteund door deze browser.');return}msg('Je locatie wordt opgevraagd. Geef toestemming als daarom wordt gevraagd.');
+ navigator.geolocation.getCurrentPosition(pos=>{userPos={lat:pos.coords.latitude,lon:pos.coords.longitude};locationMode='gps';if(pcMode||manualHeading)aimAtPark();updateStatus();$('gps').textContent='GPS actief';msg('Eigen GPS-locatie actief (nauwkeurigheid ca. '+Math.round(pos.coords.accuracy)+' m). Het windpark ligt in het '+dirWord(parkBearing())+'.');gcEvent('ar-gps')},
+ err=>{msg(err.code===1?'Geen toestemming voor je locatie. Geef locatietoegang in je browserinstellingen.':'Locatie niet beschikbaar. Controleer locatievoorzieningen en probeer opnieuw.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+
+/* ---------- camera ---------- */
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null;cam.style.display='none';$('start').textContent='Start camera'}
+async function start(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPS vereist');stopCamera();
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+ cam.srcObject=stream;cam.style.display='block';await cam.play();$('hint').classList.add('hidden');$('start').textContent='Camera aan';$('menu').classList.remove('hidden');updateStatus();
+ const n=nearest(),pb=parkBearing();msg(standpuntLabel()+'. Dichtstbijzijnde turbine: '+n.name+' op '+fmt(n.distance)+' m. '+(currentHeading()===null?'Tik op Activeer kompas en richt':'Richt')+' de camera naar het '+dirWord(pb)+' (ca. '+Math.round(pb)+'°).');
+ gcEvent('ar-camera');maybeCompact();if(screen.orientation?.lock)screen.orientation.lock('portrait').catch(()=>{})}
+ catch(e){stopCamera();msg('Camera niet gestart: controleer HTTPS en cameratoestemming.')}}
+
+/* ---------- kompas en kanteling ---------- */
+function screenAngle(){return (screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0)}
+// Kompasrichting van de achterkant van de telefoon (camera) uit alpha/beta/gamma (W3C DeviceOrientation, voorbeeld "compass heading").
+function headingFromEuler(alpha,beta,gamma){const x=radians(beta||0),y=radians(gamma||0),z=radians(alpha||0),cX=Math.cos(x),cY=Math.cos(y),cZ=Math.cos(z),sX=Math.sin(x),sY=Math.sin(y),sZ=Math.sin(z);const Vx=-cZ*sY-sZ*sX*cY,Vy=-sZ*sY+cZ*sX*cY;if(Math.hypot(Vx,Vy)<0.15)return null;return norm(degrees(Math.atan2(Vx,Vy)))}
+function onOrientation(ev){if(pcMode)return;
+ if(typeof ev.beta==='number'){const p=clamp(ev.beta-90,-60,60);sensorPitch=sensorPitch===null?p:sensorPitch+(p-sensorPitch)*0.2}
+ let h=null;
+ if(typeof ev.webkitCompassHeading==='number'&&ev.webkitCompassHeading>=0)h=ev.webkitCompassHeading+screenAngle();
+ else if(typeof ev.alpha==='number'&&(ev.type==='deviceorientationabsolute'||ev.absolute===true))h=headingFromEuler(ev.alpha,ev.beta,ev.gamma);
+ if(h===null||!Number.isFinite(h))return;
+ const r=radians(norm(h+DECLINATION_DEG));if(hx===null){hx=Math.cos(r);hy=Math.sin(r)}else{hx+=(Math.cos(r)-hx)*0.2;hy+=(Math.sin(r)-hy)*0.2}
+ sensorHeading=norm(degrees(Math.atan2(hy,hx)));if(!compassSeen){compassSeen=true;manualHeading=false;msg('Kompas actief. Klopt de richting niet precies? Sleep het beeld naar links of rechts. Beweeg de telefoon in een achtvorm als het kompas verspringt.');maybeCompact()}}
+async function activateCompass(){
+ if(compassListening){compassOffset=0;msg('Kompascorrectie teruggezet.');return}
+ try{if(!('DeviceOrientationEvent' in window))throw new Error('Kompas niet ondersteund op dit apparaat.');
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){const permission=await DeviceOrientationEvent.requestPermission();if(permission!=='granted')throw new Error('Geen toestemming voor het kompas.')}
+  window.addEventListener('deviceorientationabsolute',onOrientation,true);window.addEventListener('deviceorientation',onOrientation,true);
+  compassListening=true;$('compass').textContent='Kompas actief';msg('Kompas wordt gestart…');gcEvent('ar-kompas');
+  setTimeout(()=>{if(!compassSeen&&!pcMode){manualHeading=true;aimAtPark();msg('Geen kompas gevonden. Sleep het beeld naar links of rechts om de richting in te stellen.');maybeCompact()}},3000)}
+ catch(e){$('compassState').textContent='Niet beschikbaar';manualHeading=true;aimAtPark();msg(((e&&e.message)||'Kompas kon niet worden gestart.')+' Sleep het beeld om rond te kijken.')}}
+
+/* ---------- weergave ---------- */
+function setCompact(on){document.body.classList.toggle('compact',on);$('menu').textContent=on?'Menu':'Verberg menu';updateReadouts()}
+function maybeCompact(){if(!compactAuto&&stream&&currentHeading()!==null){compactAuto=true;setCompact(true)}}
+function switchToPCStand(){stopCamera();document.body.classList.add('pc-mode');pcMode=true;manualHeading=false;aimAtPark();viewPitch=6;$('hint').classList.add('hidden');$('menu').classList.remove('hidden');updateStatus();
+ msg('Rondkijken zonder camera vanuit '+(locationMode==='gps'?'je eigen locatie':locName)+'. Sleep het beeld '+(isDesktop?'met de muis of gebruik de pijltjestoetsen':'met je vinger')+' om rond te kijken.');gcEvent('ar-pcstand')}
+function exitPCStand(){document.body.classList.remove('pc-mode');pcMode=false;setCompact(false);if(!stream)$('menu').classList.add('hidden');if(!stream)$('hint').classList.remove('hidden');updateStatus();msg('Tik op Start camera om de turbines over het camerabeeld te zien.')}
+
+/* ---------- slepen en toetsen ---------- */
+function degPerCssPx(){const P=camParams();return degrees(2*Math.atan(P.tx))/innerWidth}
+c.addEventListener('pointerdown',e=>{if(!(pcMode||manualHeading||sensorHeading!==null))return;drag={x:e.clientX,y:e.clientY};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add('dragging')});
+c.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,k=degPerCssPx();drag={x:e.clientX,y:e.clientY};
+ if(pcMode||manualHeading){viewHeading=norm(viewHeading-dx*k);if(pcMode)viewPitch=clamp(viewPitch+dy*k,-10,35)}
+ else compassOffset=clamp(signedAngle(compassOffset-dx*k),-60,60)});
+for(const ev of ['pointerup','pointercancel'])c.addEventListener(ev,()=>{drag=null;c.classList.remove('dragging')});
+document.addEventListener('keydown',e=>{if(!pcMode||e.target.tagName==='SELECT')return;const k={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k)return;e.preventDefault();viewHeading=norm(viewHeading+k[0]);viewPitch=clamp(viewPitch+k[1],-10,35)});
+
+/* ---------- bewaren / delen ---------- */
+function wrapLines(x,text,maxW){const words=text.split(' '),out=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
+function dataURLtoBlob(u){const [head,b64]=u.split(','),bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:head.match(/:(.*?);/)[1]})}
+function download(url,name){const a=document.createElement('a');a.download=name;a.href=url;document.body.appendChild(a);a.click();a.remove()}
+function saveImage(){draw();const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d'),W=o.width,H=o.height;
+ // Camerabeeld op dezelfde manier bijsnijden als op het scherm (object-fit: cover).
+ if(stream&&cam.readyState>=2&&!pcMode){const vw=cam.videoWidth,vh=cam.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;x.drawImage(cam,(W-dw)/2,(H-dh)/2,dw,dh)}
+ else if(!pcMode){x.fillStyle='#30343a';x.fillRect(0,0,W,H)}
+ x.drawImage(c,0,0);
+ const v=VARIANTS[selectedVariant],n=nearest(),h=currentHeading(),dpr=W/innerWidth,fs=Math.round(clamp(W/30,11*dpr,15*dpr)),pad=Math.round(fs*0.8),m=Math.round(fs*0.8),maxW=W-2*m-2*pad;
+ const place=locationMode==='gps'?'eigen GPS-locatie ('+userPos.lat.toFixed(3)+', '+userPos.lon.toFixed(3)+', afgerond)':locName+' (dorpskern)';
+ const rows=[[true,`Windpark A73 · variant ${v.label} · ${v.count} turbines · tiphoogte ${v.height} m · rotor ${v.rotor} m`],[false,'Standpunt: '+place],[false,`Kijkrichting: ${h===null?'onbekend':Math.round(h)+'°'} · dichtstbijzijnde turbine: ${n.name} op ${fmt(n.distance)} m`],[false,'Datum: '+new Date().toLocaleString('nl-NL',{dateStyle:'long',timeStyle:'short'})],[null,'Indicatieve visualisatie, geen officiële visualisatie van gemeente of initiatiefnemer. Posities en maximale afmetingen uit de concept-NRD (okt. 2026). windverzet-a73.nl']];
+ const lines=[];for(const [b,t] of rows){x.font=(b?'700 ':'')+(b===null?Math.round(fs*0.82):fs)+'px system-ui';for(const l of wrapLines(x,t,maxW))lines.push([b,l])}
+ const lh=Math.round(fs*1.35),boxH=lines.length*lh+2*pad;x.fillStyle='#171719e0';x.beginPath();x.roundRect(m,H-boxH-m,W-2*m,boxH,Math.round(fs*0.6));x.fill();
+ x.textAlign='left';x.textBaseline='top';lines.forEach(([b,l],i)=>{x.font=(b?'700 ':'')+(b===null?Math.round(fs*0.82):fs)+'px system-ui';x.fillStyle=b===null?'#d9d6cf':'#fff';x.fillText(l,m+pad,H-boxH-m+pad+i*lh)});
+ const url=o.toDataURL('image/jpeg',0.9),name='windpark-a73-'+slug(locationMode==='gps'?'eigen-locatie':locName)+'-variant-'+v.label+'-'+new Date().toISOString().slice(0,10)+'.jpg';gcEvent('ar-bewaard');
+ let file=null;try{file=new File([dataURLtoBlob(url)],name,{type:'image/jpeg'})}catch(_){}
+ if(!pcMode&&!isDesktop&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Windpark A73',text:'Zo zou Windpark A73 eruitzien (indicatief). windverzet-a73.nl'}).then(()=>msg('Beeld gedeeld.')).catch(err=>{if(err&&err.name==='AbortError')return;download(url,name);msg('Beeld opgeslagen.')})}
+ else{download(url,name);msg('Beeld opgeslagen met standpunt, kijkrichting, afstand en datum.')}}
+
+/* ---------- start ---------- */
+$('start').onclick=start;$('gps').onclick=useMyGPS;$('compass').onclick=activateCompass;$('save').onclick=saveImage;
+$('pcLandscape').onclick=switchToPCStand;$('menu').onclick=()=>setCompact(!document.body.classList.contains('compact'));
+$('locationSelect').addEventListener('change',e=>{useFixedLocation(e.target.value);gcEvent('ar-standpunt-'+slug(e.target.value))});
+$('variantSelect').addEventListener('change',e=>{selectVariant(e.target.value);msg('Variant '+e.target.value+': '+VARIANTS[e.target.value].count+' turbines van '+VARIANTS[e.target.value].height+' m.');gcEvent('ar-variant-'+e.target.value)});
+$('night').onclick=()=>{night=!night;$('night').textContent='Nachtmodus: '+(night?'aan':'uit');$('night').setAttribute('aria-pressed',String(night));if(blinkTimer)clearInterval(blinkTimer);blinkTimer=null;blinkOn=true;if(night)blinkTimer=setInterval(()=>{blinkOn=!blinkOn},650)};
+// Telefoon terug rechtop gedraaid: terug naar de camera-weergave.
+matchMedia('(orientation: portrait)').addEventListener('change',e=>{if(e.matches&&pcMode&&!isDesktop)exitPCStand()});
+addEventListener('resize',resize);
+// Directe links, bijv. /ar/?dorp=sambeek&variant=B
+const pDorp=params.get('dorp'),pVar=(params.get('variant')||'').toUpperCase();
+selectVariant(VARIANTS[pVar]?pVar:'C');
+const startLoc=Object.keys(LOCATIONS).find(k=>slug(k)===slug(pDorp||''))||'Vortum-Mullem';locName=startLoc;userPos={...LOCATIONS[startLoc]};$('locationSelect').value=startLoc;
+resize();updateStatus();
+if(isDesktop||params.get('pc')==='1')switchToPCStand();
+requestAnimationFrame(loop);
+</script>
+
+
+<script async="" src="./Windmolen AR – Windpark A73 _ Windverzet A73_files/hud" data-nf-variant="public" data-netlify-site-id="bb33fe65-a27a-4763-9dd9-785c13dae9a4" data-app-host="app.netlify.com" data-account-tier="personal"></script>
+<iframe id="nl-badge-frame" title="Powered by Netlify" style="position: fixed; bottom: 0px; right: 0px; border: 0px; margin: 0px; padding: 0px; background: none; color-scheme: dark; z-index: 2147483645; width: 197px; height: 64px; clip-path: path(&quot;M 3 3 H 184 V 51 H 3 Z&quot;);" data-nl-ready="1" src="./Windmolen AR – Windpark A73 _ Windverzet A73_files/saved_resource.html"></iframe></body></html>
